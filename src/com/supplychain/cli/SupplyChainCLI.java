@@ -9,65 +9,14 @@ import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
 
-/**
- * =============================================================================
- * SupplyChainCLI.java — Command-Line Interface
- * =============================================================================
- *
- * PURPOSE:
- *   Provides the interactive, menu-driven interface that a user operates to
- *   interact with the blockchain. It translates user input into calls on the
- *   Blockchain object and displays results in a formatted, readable way.
- *
- * OOP PRINCIPLE — Separation of Concerns:
- *   This class handles PRESENTATION and USER INTERACTION only. It knows
- *   nothing about how hashes are computed or how blocks are mined — those
- *   responsibilities live in CryptoUtil and Blockchain respectively. This
- *   division makes each class simpler, independently testable, and easier
- *   to replace (e.g., we could swap this CLI for a GUI without touching
- *   Blockchain or Block at all).
- *
- * OOP PRINCIPLE — Dependency Injection:
- *   The `Blockchain` instance is passed into this class via the constructor
- *   rather than created internally. This is called DEPENDENCY INJECTION.
- *   Benefits:
- *     - The same Blockchain can be injected during testing with pre-loaded data.
- *     - This class is not responsible for configuring the Blockchain (difficulty, etc.)
- *
- * PRODUCT ID FORMAT:
- *   Products are assigned IDs in the format "SCM-XXXX" where XXXX is a
- *   zero-padded sequential number (SCM-0001, SCM-0002, etc.).
- *   This keeps IDs predictable and easy to enter at update prompts.
- *
- * MENU OPTIONS:
- *   1. Register a New Product     → creates the first block for a product
- *   2. Update Product Status      → adds a new block for an existing product
- *   3. View Entire Blockchain     → dumps all blocks to the console
- *   4. Trace a Product's History  → filters blocks by product ID
- *   5. Verify Chain Integrity     → runs isChainValid() and reports result
- *   6. [DEMO] Simulate Tampering  → educational demo of tamper-detection
- *   7. Exit
- * =============================================================================
- */
+
 public class SupplyChainCLI {
 
-    // --- Fields ---
 
-    /** The blockchain instance we operate on. Injected via constructor. */
     private final Blockchain blockchain;
 
-    /**
-     * Single Scanner for all user input.
-     * We use ONE Scanner throughout the application's lifetime to avoid
-     * the "scanner closed" pitfall that occurs when multiple Scanners
-     * wrap System.in.
-     */
     private final Scanner scanner;
 
-    /**
-     * Auto-incrementing counter for generating unique product IDs.
-     * Starts at 1 — the first product registered gets ID "SCM-0001".
-     */
     private int productIdCounter;
 
 
@@ -87,11 +36,6 @@ public class SupplyChainCLI {
 
     // --- Main Loop ---
 
-    /**
-     * Starts the CLI main loop. This method blocks until the user selects
-     * "Exit". It repeatedly displays the menu, reads the user's choice,
-     * and dispatches to the appropriate handler method.
-     */
     public void start() {
         printBanner();
         boolean running = true;

@@ -9,6 +9,7 @@ import javax.swing.*;
 import javax.swing.table.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.awt.image.BufferedImage;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.List;
@@ -142,15 +143,14 @@ public class SupplyChainGUI extends JFrame {
         header.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 20));
 
         // --- Left: icon + title stack ---
-        JLabel icon = new JLabel("⛓");
-        icon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 28));
-        icon.setForeground(WHITE);
+        JLabel icon = new JLabel();
+        icon.setIcon(uiIcon("FileView.computerIcon", 30));
 
         JLabel title    = new JLabel("Blockchain Supply Chain Simulator");
         title.setFont(F_TITLE);
         title.setForeground(WHITE);
 
-        JLabel subtitle = new JLabel("Built with Core Java · SHA-256 · Proof of Work  |  B.Tech CSE Project");
+        JLabel subtitle = new JLabel("Built with Core Java | SHA-256 | Proof of Work | B.Tech CSE Project");
         subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         subtitle.setForeground(new Color(255, 195, 195));
 
@@ -198,18 +198,18 @@ public class SupplyChainGUI extends JFrame {
         sidebar.add(sectionLbl);
 
         String[][] navItems = {
-            {"🏠", "Dashboard",        "DASHBOARD"},
-            {"📦", "Register Product", "REGISTER"},
-            {"🔄", "Update Status",    "UPDATE"},
-            {"📋", "View Ledger",      "LEDGER"},
-            {"🔍", "Trace Product",    "TRACE"},
-            {"✅", "Verify Integrity", "VERIFY"},
-            {"⚠",  "Tampering Demo",  "DEMO"}
+            {"OptionPane.informationIcon", "Dashboard",        "DASHBOARD"},
+            {"FileView.directoryIcon",     "Register Product", "REGISTER"},
+            {"Tree.openIcon",              "Update Status",    "UPDATE"},
+            {"FileView.fileIcon",          "View Ledger",      "LEDGER"},
+            {"OptionPane.questionIcon",    "Trace Product",    "TRACE"},
+            {"OptionPane.informationIcon", "Verify Integrity", "VERIFY"},
+            {"OptionPane.warningIcon",     "Tampering Demo",   "DEMO"}
         };
 
         JButton firstBtn = null;
         for (String[] item : navItems) {
-            JButton btn = createNavButton(item[0] + "   " + item[1], item[2]);
+            JButton btn = createNavButton(item[0], item[1], item[2]);
             if (firstBtn == null) firstBtn = btn;
             sidebar.add(btn);
             sidebar.add(Box.createRigidArea(new Dimension(0, 2)));
@@ -217,7 +217,7 @@ public class SupplyChainGUI extends JFrame {
 
         sidebar.add(Box.createVerticalGlue());
 
-        JLabel versionLbl = new JLabel("  2nd Semester · v1.0");
+        JLabel versionLbl = new JLabel("  2nd Semester | v1.2 Swing Icon Library");
         versionLbl.setFont(new Font("Segoe UI", Font.PLAIN, 10));
         versionLbl.setForeground(new Color(255, 175, 175));
         versionLbl.setAlignmentX(LEFT_ALIGNMENT);
@@ -227,7 +227,7 @@ public class SupplyChainGUI extends JFrame {
         return sidebar;
     }
 
-    private JButton createNavButton(String label, String card) {
+    private JButton createNavButton(String iconName, String label, String card) {
         JButton btn = new JButton(label);
         btn.setFont(F_NAV);
         btn.setForeground(new Color(255, 225, 225));
@@ -235,6 +235,8 @@ public class SupplyChainGUI extends JFrame {
         btn.setBorderPainted(false);
         btn.setFocusPainted(false);
         btn.setOpaque(true);
+        btn.setIcon(uiIcon(iconName, 18));
+        btn.setIconTextGap(10);
         btn.setHorizontalAlignment(SwingConstants.LEFT);
         btn.setBorder(BorderFactory.createEmptyBorder(11, 18, 11, 10));
         btn.setMaximumSize(new Dimension(215, 44));
@@ -314,11 +316,11 @@ public class SupplyChainGUI extends JFrame {
         infoContent.setLayout(new BoxLayout(infoContent, BoxLayout.Y_AXIS));
         infoContent.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
         String[] bullets = {
-            "⛓  Each supply chain event is stored as an immutable Block linked via its predecessor's SHA-256 hash.",
-            "🔐  Altering any block's data changes its hash → breaks every downstream block's 'previousHash' link.",
-            "⛏  Proof-of-Work mining forces the miner to find a nonce so the hash starts with '00...'.",
-            "📦  Transactions record: Product ID, Location, Handler, Status, and Event Timestamp.",
-            "✅  Use 'Verify Integrity' at any time to run a full cryptographic audit of the entire chain."
+            "- Each supply chain event is stored as an immutable Block linked via its predecessor's SHA-256 hash.",
+            "- Altering any block's data changes its hash and breaks every downstream previousHash link.",
+            "- Proof-of-Work mining forces the miner to find a nonce so the hash starts with '00...'.",
+            "- Transactions record Product ID, Location, Handler, Status, and Event Timestamp.",
+            "- Use Verify Integrity at any time to run a full cryptographic audit of the chain."
         };
         for (String b : bullets) {
             JLabel lbl = new JLabel("<html>" + b + "</html>");
@@ -1194,6 +1196,30 @@ public class SupplyChainGUI extends JFrame {
             @Override public void mouseEntered(MouseEvent e) { if (b.isEnabled()) b.setBackground(h); }
             @Override public void mouseExited (MouseEvent e) { b.setBackground(normal); }
         });
+    }
+
+    // -------------------------------------------------------------------------
+    // ICON HELPER (Swing UIManager icon library)
+    // -------------------------------------------------------------------------
+
+    private Icon uiIcon(String key, int size) {
+        Icon src = UIManager.getIcon(key);
+        if (src == null) {
+            src = UIManager.getIcon("OptionPane.informationIcon");
+        }
+        if (src == null) {
+            return null;
+        }
+
+        int w = Math.max(1, src.getIconWidth());
+        int h = Math.max(1, src.getIconHeight());
+        BufferedImage original = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = original.createGraphics();
+        src.paintIcon(null, g, 0, 0);
+        g.dispose();
+
+        Image scaled = original.getScaledInstance(size, size, Image.SCALE_SMOOTH);
+        return new ImageIcon(scaled);
     }
 
     // -------------------------------------------------------------------------
